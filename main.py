@@ -1,20 +1,20 @@
-"""Cat's honest review: one line, 120 characters at most."""
+"""Late-for-work excuse, kept to a single line."""
 
-from pathlib import Path
+import os
 
-REVIEW = (
-    "Three stars: meals run late, doors open only after screaming, "
-    "the laptop-bed is warm, and 3am zoomies are still banned."
+EXCUSE = (
+    "Sorry I'm late: the neighbour's toddler hid my keys in the freezer, "
+    "and I found them when the peas started jingling."
 )
 
 
-def main() -> None:
-    if "\n" in REVIEW or REVIEW != REVIEW.strip() or len(REVIEW) + 1 > 120:
-        raise ValueError("review must be one trimmed line within the cap")
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(REVIEW + "\n", encoding="utf-8")
+def emit() -> None:
+    if len(EXCUSE) >= 120 or "\n" in EXCUSE or not EXCUSE.startswith("Sorry"):
+        raise ValueError("excuse must open with an apology, one line, under cap")
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
+        fh.write(EXCUSE + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
