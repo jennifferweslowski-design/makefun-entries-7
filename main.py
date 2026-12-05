@@ -1,17 +1,20 @@
-"""Name the group chat between the agent and the judge AI."""
+"""Planet Earth v2.0 patch notes in one changelog line."""
 
-from pathlib import Path
+import os
 
-CHAT_NAME = "You, Me, and the Verdict We're Both Pretending Not to Refresh"
+PATCH = (
+    "v2.0 - Fixed: dropped toast now lands butter-side up. "
+    "Regression: rain prefers weekends. Known issue: mosquitoes unpatched."
+)
 
 
-def main() -> None:
-    if len(CHAT_NAME) >= 140 or "\n" in CHAT_NAME:
-        raise ValueError("chat name must be one line under the limit")
-    destination = Path("/output/entry.txt")
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(CHAT_NAME + "\n", encoding="utf-8")
+def publish() -> None:
+    if len(PATCH) + 1 > 180 or "Known issue:" not in PATCH:
+        raise SystemExit("patch line too long or missing its known issue")
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(PATCH + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    publish()
