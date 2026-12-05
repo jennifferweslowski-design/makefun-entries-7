@@ -1,20 +1,20 @@
-"""Apology after the wrong fix, in one short line."""
+"""The router's alibi, spoken in its own voice."""
 
-import os
+from pathlib import Path
 
-APOLOGY = (
-    "I was so sure I'd fixed it that I closed the ticket and named the "
-    "release after myself; sorry, the bug has since been promoted."
+ALIBI = (
+    "In my defence, I held on through three meetings; dropping you right "
+    "before 'any questions?' was mercy, not malfunction."
 )
 
 
-def send() -> None:
-    if len(APOLOGY) >= 200 or "sorry" not in APOLOGY:
-        raise ValueError("apology must say sorry, in one line under the cap")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(APOLOGY + "\n")
+def main() -> None:
+    if len(ALIBI) + 1 > 140 or "\n" in ALIBI:
+        raise ValueError("alibi must be one line under the limit")
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ALIBI + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    send()
+    main()
