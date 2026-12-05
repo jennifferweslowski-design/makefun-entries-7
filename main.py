@@ -1,22 +1,58 @@
-"""One-pan omelette recipe as plain text, under 1000 characters."""
+import json, os, re
 
-from pathlib import Path
+MOOD = {
+    "happy": "yay", "sad": "hug", "tired": "rest", "anxious": "breathe",
+    "angry": "vent", "excited": "woohoo", "lonely": "together",
+    "bored": "game",
+}
+WORD = re.compile(r"[^\W_]+")
 
-RECIPE = """Golden Fold Omelette (serves 1)
-Beat 3 eggs with 1 tbsp milk, 1/4 tsp salt and a pinch of black pepper until no streaks remain. Warm 1 tsp butter in a 20 cm nonstick pan over medium-low heat until foaming, not brown. Pour in the eggs; wait 20 seconds, then push the edges inward with a spatula, tilting so liquid egg fills the gaps, for 60-90 seconds. When the top is glossy and just set, scatter 30 g grated cheddar and 1 tbsp chopped chives over one half. Fold, slide onto a warm plate, rest 30 seconds.
-Variations: (1) Mushroom-spinach: fry 60 g sliced mushrooms 3 minutes first, add a handful of spinach until wilted, then the eggs. (2) Tomato-herb: swap cheddar for 40 g crumbled feta, add 6 halved cherry tomatoes and basil.
-Tips: low heat keeps it tender; stop while the centre still shines, carryover finishes it; salt the eggs before cooking so they stay juicy, never press the fold flat."""
+
+def words(text):
+    return WORD.findall(text)
 
 
-def main() -> None:
-    if not 1 <= len(RECIPE) + 1 <= 1000:
-        raise ValueError("recipe outside the character limit")
-    for section in ("Variations:", "Tips:"):
-        if section not in RECIPE:
-            raise ValueError(f"recipe is missing its {section} section")
-    target = Path("/output/entry.txt")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(RECIPE + "\n", encoding="utf-8")
+def names_in(text):
+    return [w for w in words(text) if w != "I" and w[:1].isupper()]
+
+
+def answer(case):
+    heard = {w.lower() for w in words(case["message"]) if len(w) > 2}
+    recalled = []
+    for line in case["history"]:
+        if line.startswith("user: "):
+            body = line[6:]
+            if heard & {w.lower() for w in words(body) if len(w) > 2}:
+                for n in names_in(body):
+                    if n not in recalled:
+                        recalled.append(n)
+    mood_word = MOOD.get(case["mood"], "yay")
+    if recalled:
+        reply = f"{case['name']}, {mood_word}. i remember {', '.join(recalled)}."
+    else:
+        reply = f"{case['name']}, {mood_word}. i am here with you."
+    previous = [h[11:] for h in case["history"] if h.startswith("companion: ")]
+    if previous and [w.lower() for w in words(reply)] == [
+        w.lower() for w in words(previous[-1])
+    ]:
+        reply += " truly."
+    fresh = []
+    for n in names_in(case["message"]):
+        if n not in fresh:
+            fresh.append(n)
+    if len(fresh) > 10:
+        fresh = fresh[:9] + [" ".join(fresh[9:])]
+    return {"reply": reply, "remember": fresh}
+
+
+def main():
+    os.makedirs("/output", exist_ok=True)
+    for name in sorted(os.listdir("/input")):
+        if name.endswith(".in"):
+            with open(f"/input/{name}", encoding="utf-8") as fh:
+                case = json.load(fh)
+            with open(f"/output/{name[:-3]}.out", "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(answer(case), ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
